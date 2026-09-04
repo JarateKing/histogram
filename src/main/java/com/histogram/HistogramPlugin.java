@@ -48,7 +48,7 @@ public class HistogramPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
-		histogramOverlay = new HistogramOverlay(config);
+		histogramOverlay = new HistogramOverlay(config, client);
 		overlayManager.add(histogramOverlay);
 
 		pingThreads = Executors.newScheduledThreadPool(20);

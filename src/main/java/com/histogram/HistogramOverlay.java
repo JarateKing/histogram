@@ -1,5 +1,8 @@
 package com.histogram;
 
+import net.runelite.api.Client;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.widgets.Widget;
 import net.runelite.client.ui.overlay.Overlay;
 import java.awt.*;
 import java.util.*;
@@ -26,12 +29,15 @@ class HistogramOverlay extends Overlay
 
     private HistogramConfig config;
 
+    private Client client;
+
     private long lastnano;
     private float delta;
 
-    HistogramOverlay(HistogramConfig config)
+    HistogramOverlay(HistogramConfig config, Client client)
     {
         this.config = config;
+        this.client = client;
 
         events = new ArrayDeque<>();
         lastnano = System.nanoTime();
@@ -61,14 +67,28 @@ class HistogramOverlay extends Overlay
 
     @Override
     public Dimension render(Graphics2D graphics) {
+        // Age and prune events even while hidden, so the deque doesn't grow
+        // unbounded and `delta` doesn't spike on the frame the panel returns.
+        updateDelta();
+        updateEvents();
+
+        if (config.hideWhenInventoryClosed() && isInventoryHidden())
+        {
+            return null;
+        }
+
         graphics.setColor(config.bgColor());
         graphics.fillRect(0, 0, config.panelSize().width, config.panelSize().height);
 
-        updateDelta();
-        updateEvents();
         drawEvents(graphics);
 
         return config.panelSize();
+    }
+
+    private boolean isInventoryHidden()
+    {
+        Widget inventory = client.getWidget(InterfaceID.Inventory.ITEMS);
+        return inventory == null || inventory.isHidden();
     }
 
     private void drawEvents(Graphics2D graphics)
