@@ -40,6 +40,18 @@ public interface HistogramConfig extends Config
 	String advancedSection = "Advanced";
 
 	@ConfigItem(
+			keyName = "hidewheninventoryclosed",
+			name = "Hide When Inventory Closed",
+			description = "Hide the histogram whenever the inventory panel is hidden, so it comes and goes with the rest of the interface",
+			section = panelSection,
+			position = -1
+	)
+	default boolean hideWhenInventoryClosed()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 			keyName = "panelsize",
 			name = "Panel size",
 			description = "Dimensions of the entire histogram panel (horizontal x vertical)",
